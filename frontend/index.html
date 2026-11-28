@@ -53,6 +53,48 @@
       cursor: pointer;
     }
     [x-cloak] { display: none !important; }
+
+    /* Login page styles */
+    .login-bg {
+      background: linear-gradient(135deg, #064e3b 0%, #065f46 40%, #0a3622 100%);
+      min-height: 100vh;
+    }
+    .login-card {
+      backdrop-filter: blur(16px);
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 1.5rem;
+      transition: all 0.25s ease;
+    }
+    .login-card:hover {
+      background: rgba(255,255,255,0.14);
+      border-color: rgba(255,255,255,0.3);
+      transform: translateY(-3px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+    .login-card.selected {
+      background: rgba(255,255,255,0.18);
+      border-color: rgba(255,255,255,0.5);
+      transform: translateY(-3px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+    .shake {
+      animation: shake 0.4s ease;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%       { transform: translateX(-8px); }
+      40%       { transform: translateX(8px); }
+      60%       { transform: translateX(-6px); }
+      80%       { transform: translateX(6px); }
+    }
+    .fade-in {
+      animation: fadeIn 0.4s ease forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
@@ -60,616 +102,777 @@
   <!-- Alpine Reactive Root -->
   <div x-data="pimaUdongoApp()" x-init="initApp()" class="flex-grow flex flex-col">
 
-    <!-- Top Navigation & Role Switcher Header -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+    <!-- ================================================================== -->
+    <!-- SCREEN 1: LOGIN PAGE                                                 -->
+    <!-- ================================================================== -->
+    <div x-show="screen === 'login'" x-cloak class="login-bg flex-grow flex flex-col items-center justify-center px-4 py-12 fade-in">
+      
+      <!-- Logo + Title -->
+      <div class="text-center mb-10">
+        <div class="w-16 h-16 rounded-2xl bg-emerald-500/30 border border-emerald-400/40 mx-auto flex items-center justify-center text-3xl mb-4 shadow-lg">
+          🌍
+        </div>
+        <h1 class="text-4xl font-black text-white tracking-tight">PimaUdongo</h1>
+        <p class="text-emerald-300 text-sm mt-2 font-mono">African Soil Health & IoT Soft-Sensing · Mukono, Uganda</p>
+        <p class="text-white/50 text-xs mt-1">0.3547° N, 32.7475° E · Pulungan et al. (2026)</p>
+      </div>
+
+      <!-- Role Selection Cards -->
+      <div class="w-full max-w-3xl">
+        <p class="text-white/70 text-sm text-center mb-6 uppercase tracking-widest font-semibold">Choose Your Role to Sign In</p>
         
-        <!-- Brand & Location -->
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-black text-xl shadow-md">
-            PU
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="text-xl font-bold tracking-tight text-slate-900">PimaUdongo</h1>
-              <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">
-                Mukono, Uganda
-              </span>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
+          
+          <!-- Farmer Card -->
+          <button 
+            @click="selectRole('farmer')" 
+            :class="selectedRole === 'farmer' ? 'login-card selected' : 'login-card'"
+            class="p-7 text-left cursor-pointer w-full">
+            <div class="flex items-center gap-4 mb-4">
+              <div class="w-12 h-12 rounded-xl bg-emerald-500/30 flex items-center justify-center text-2xl">🧑‍🌾</div>
+              <div>
+                <div class="text-white font-bold text-lg">Farmer View</div>
+                <div class="text-emerald-300 text-xs font-semibold uppercase tracking-wider">Rahisi · Action-Oriented</div>
+              </div>
+              <div x-show="selectedRole === 'farmer'" class="ml-auto text-emerald-400 text-xl">✓</div>
             </div>
-            <p class="text-xs text-slate-500 font-mono">0.3547° N, 32.7475° E • Soft-Sensing Telemetry</p>
-          </div>
+            <ul class="text-white/70 text-sm space-y-1.5">
+              <li class="flex items-center gap-2"><span class="text-emerald-400">•</span> Simple traffic-light soil status</li>
+              <li class="flex items-center gap-2"><span class="text-emerald-400">•</span> Practical field action directives</li>
+              <li class="flex items-center gap-2"><span class="text-emerald-400">•</span> No raw scientific units or math</li>
+              <li class="flex items-center gap-2"><span class="text-emerald-400">•</span> Works offline with smart fallback</li>
+            </ul>
+            <div class="mt-5 pt-4 border-t border-white/10 text-xs text-white/40 font-mono">
+              username: farmer
+            </div>
+          </button>
+
+          <!-- Researcher Card -->
+          <button 
+            @click="selectRole('researcher')" 
+            :class="selectedRole === 'researcher' ? 'login-card selected' : 'login-card'"
+            class="p-7 text-left cursor-pointer w-full">
+            <div class="flex items-center gap-4 mb-4">
+              <div class="w-12 h-12 rounded-xl bg-sky-500/30 flex items-center justify-center text-2xl">🔬</div>
+              <div>
+                <div class="text-white font-bold text-lg">Researcher View</div>
+                <div class="text-sky-300 text-xs font-semibold uppercase tracking-wider">Sayansi · Quantitative</div>
+              </div>
+              <div x-show="selectedRole === 'researcher'" class="ml-auto text-sky-400 text-xl">✓</div>
+            </div>
+            <ul class="text-white/70 text-sm space-y-1.5">
+              <li class="flex items-center gap-2"><span class="text-sky-400">•</span> Raw telemetry channels (%, dS/m, °C)</li>
+              <li class="flex items-center gap-2"><span class="text-sky-400">•</span> Ridge conformal intervals (±0.41%)</li>
+              <li class="flex items-center gap-2"><span class="text-sky-400">•</span> Spatial Block CV vs Random CV charts</li>
+              <li class="flex items-center gap-2"><span class="text-sky-400">•</span> ML model benchmarks & epistemic metadata</li>
+            </ul>
+            <div class="mt-5 pt-4 border-t border-white/10 text-xs text-white/40 font-mono">
+              username: researcher
+            </div>
+          </button>
+
         </div>
 
-        <!-- Epistemological Dual-Role Switcher -->
-        <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 shadow-inner">
-          <button 
-            @click="setRole('farmer')" 
-            :class="role === 'farmer' ? 'bg-emerald-700 text-white shadow-md font-bold' : 'text-slate-600 hover:text-slate-900 font-medium'"
-            class="px-4 py-2 rounded-lg text-sm transition-all flex items-center gap-2">
-            <span>🧑‍🌾</span>
-            <span>Farmer View</span>
-            <span class="text-xs opacity-75 font-normal">(Rahisi / Action)</span>
-          </button>
-          <button 
-            @click="setRole('researcher')" 
-            :class="role === 'researcher' ? 'bg-slate-900 text-white shadow-md font-bold' : 'text-slate-600 hover:text-slate-900 font-medium'"
-            class="px-4 py-2 rounded-lg text-sm transition-all flex items-center gap-2">
-            <span>🔬</span>
-            <span>Researcher View</span>
-            <span class="text-xs opacity-75 font-normal">(Sayansi / Conformal)</span>
-          </button>
-        </div>
+        <!-- Login Form -->
+        <div x-show="selectedRole" x-transition.opacity class="w-full max-w-sm mx-auto">
+          <div class="login-card p-6">
+            <div class="flex items-center gap-3 mb-5">
+              <span x-text="selectedRole === 'farmer' ? '🧑‍🌾' : '🔬'" class="text-2xl"></span>
+              <div>
+                <div class="text-white font-semibold" x-text="selectedRole === 'farmer' ? 'Farmer Sign In' : 'Researcher Sign In'"></div>
+                <div class="text-white/50 text-xs">Enter your PimaUdongo credentials</div>
+              </div>
+            </div>
 
-        <!-- Connectivity & Node Status -->
-        <div class="flex items-center gap-3">
-          <div class="flex items-center gap-2 text-xs">
-            <span class="w-2.5 h-2.5 rounded-full" :class="isSimulated ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'"></span>
-            <span class="font-medium text-slate-600" x-text="isSimulated ? 'Offline Simulation Fallback' : 'Live ESP32 Telemetry'"></span>
+            <!-- Error message -->
+            <div x-show="loginError" x-cloak
+                 class="mb-4 px-3 py-2 bg-rose-500/20 border border-rose-400/40 rounded-lg text-rose-300 text-sm flex items-center gap-2">
+              <span>⚠️</span>
+              <span x-text="loginError"></span>
+            </div>
+
+            <form @submit.prevent="doLogin()" class="space-y-4">
+              <!-- Username (auto-filled from card selection) -->
+              <div>
+                <label class="text-white/70 text-xs font-semibold uppercase tracking-wider block mb-1.5">Username</label>
+                <input 
+                  type="text" 
+                  x-model="loginUsername" 
+                  :placeholder="selectedRole || 'username'"
+                  class="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/30 text-sm focus:outline-none focus:border-emerald-400/60 focus:bg-white/15 transition"
+                  autocomplete="username">
+              </div>
+
+              <!-- Password -->
+              <div>
+                <label class="text-white/70 text-xs font-semibold uppercase tracking-wider block mb-1.5">Password</label>
+                <input 
+                  type="password" 
+                  x-model="loginPassword" 
+                  placeholder="Enter password"
+                  class="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/30 text-sm focus:outline-none focus:border-emerald-400/60 focus:bg-white/15 transition"
+                  autocomplete="current-password">
+              </div>
+
+              <!-- Submit -->
+              <button 
+                type="submit"
+                :disabled="loggingIn"
+                :class="selectedRole === 'researcher' ? 'bg-sky-600 hover:bg-sky-500' : 'bg-emerald-600 hover:bg-emerald-500'"
+                class="w-full py-3 rounded-xl text-white font-bold text-sm transition disabled:opacity-50 flex items-center justify-center gap-2">
+                <span x-show="loggingIn" class="animate-spin text-base">⏳</span>
+                <span x-show="!loggingIn" x-text="'Sign In as ' + (selectedRole === 'farmer' ? 'Farmer 🧑‍🌾' : 'Researcher 🔬')"></span>
+                <span x-show="loggingIn">Authenticating...</span>
+              </button>
+            </form>
+
+            <!-- Demo hint -->
+            <div class="mt-4 pt-4 border-t border-white/10 text-xs text-white/40 text-center">
+              Demo: farmer / <span class="font-mono">shamba2026</span> &nbsp;·&nbsp; researcher / <span class="font-mono">sayansi2026</span>
+            </div>
           </div>
-          <button 
-            @click="refreshData()" 
-            class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
-            title="Refresh Field Telemetry">
-            🔄 Refresh
-          </button>
         </div>
 
       </div>
-    </header>
 
-    <!-- Epistemic Honesty Notification Banner -->
-    <div class="bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs text-amber-900">
-      <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="text-base">ℹ️</span>
-          <span>
-            <strong>Epistemic Honesty Disclosure:</strong> Open training datasets center in West Africa (median distance to Mukono is ~2,533 km). 
-            Model acts via <em>regional continental prior extrapolation</em>, not a hyper-local fit. Proximal proxy telemetry only (no fabricated NPK prongs).
-          </span>
-        </div>
-        <span class="font-mono text-[11px] bg-amber-100 px-2 py-0.5 rounded text-amber-800 whitespace-nowrap">Pulungan et al. (2026)</span>
+      <!-- Epistemic footer -->
+      <div class="mt-10 text-center text-white/30 text-xs max-w-lg">
+        ⚠ Regional Continental Prior Extrapolation — Training median ~2,533 km from Mukono.
+        No fabricated NPK prong data. Prototype only.
       </div>
     </div>
 
-    <!-- Main Container -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow space-y-6">
 
-      <!-- ============================================================== -->
-      <!-- VIEW A: THE FARMER VIEW (High-Contrast, Action-Oriented)        -->
-      <!-- ============================================================== -->
-      <section x-show="role === 'farmer'" class="space-y-6" x-transition.opacity>
+    <!-- ================================================================== -->
+    <!-- SCREEN 2: DASHBOARD (shown after login)                              -->
+    <!-- ================================================================== -->
+    <div x-show="screen === 'dashboard'" x-cloak class="flex-grow flex flex-col fade-in">
 
-        <!-- Big Status Hero Card -->
-        <div 
-          class="card-shadow p-6 sm:p-8 transition-colors border-2"
-          :class="{
-            'bg-emerald-50 border-emerald-300 text-emerald-950': farmerView.status_tone === 'success',
-            'bg-amber-50 border-amber-300 text-amber-950': farmerView.status_tone === 'warning',
-            'bg-rose-50 border-rose-300 text-rose-950': farmerView.status_tone === 'danger'
-          }">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <!-- Top Navigation & Role Header -->
+      <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+          
+          <!-- Brand & Location -->
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-black text-xl shadow-md">
+              PU
+            </div>
             <div>
-              <div class="flex items-center gap-3 mb-2">
-                <span class="text-3xl" x-text="farmerView.status_tone === 'success' ? '🌱' : (farmerView.status_tone === 'danger' ? '⚠️' : '⚖️')"></span>
-                <span 
-                  class="text-xs uppercase tracking-wider font-extrabold px-3 py-1 rounded-full border"
-                  :class="{
-                    'bg-emerald-200 text-emerald-900 border-emerald-300': farmerView.status_tone === 'success',
-                    'bg-amber-200 text-amber-900 border-amber-300': farmerView.status_tone === 'warning',
-                    'bg-rose-200 text-rose-900 border-rose-300': farmerView.status_tone === 'danger'
-                  }"
-                  x-text="farmerView.overall_status">
+              <div class="flex items-center gap-2">
+                <h1 class="text-xl font-bold tracking-tight text-slate-900">PimaUdongo</h1>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">
+                  Mukono, Uganda
                 </span>
               </div>
-              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight" x-text="farmerView.headline"></h2>
-              <p class="text-sm mt-1 opacity-80">Simple field condition check for Mukono farms. No complicated math or confusing chemicals.</p>
-            </div>
-
-            <!-- Health Level Gauge Dial -->
-            <div class="bg-white/80 backdrop-blur rounded-2xl p-4 border border-slate-200/60 shadow-sm text-center min-w-[160px]">
-              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Soil Health Rating</span>
-              <div class="text-4xl font-black mt-1" :class="{
-                'text-emerald-700': farmerView.status_tone === 'success',
-                'text-amber-600': farmerView.status_tone === 'warning',
-                'text-rose-600': farmerView.status_tone === 'danger'
-              }" x-text="soilHealthIndex + ' / 100'"></div>
-              <span class="text-xs font-medium text-slate-600" x-text="farmerView.overall_status"></span>
+              <p class="text-xs text-slate-500 font-mono">0.3547° N, 32.7475° E • Soft-Sensing Telemetry</p>
             </div>
           </div>
 
-          <!-- Badges Strip -->
-          <div class="mt-6 flex flex-wrap gap-2">
-            <template x-for="badge in farmerView.badges" :key="badge.label">
-              <span 
-                class="badge-pill"
-                :class="{
-                  'badge-success': badge.severity === 'success',
-                  'badge-warning': badge.severity === 'warning',
-                  'badge-danger':  badge.severity === 'danger',
-                  'badge-info':    badge.severity === 'info'
-                }"
-                x-text="badge.label">
-              </span>
-            </template>
-          </div>
-        </div>
-
-        <!-- 3 Intuitive Qualitative Pillar Cards (No Raw Units) -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          
-          <!-- Card 1: Soil Moisture & Water -->
-          <div class="bg-white card-shadow p-6 border border-slate-200 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-2xl">💧</span>
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Pillar 1: Water</span>
-              </div>
-              <h3 class="text-lg font-bold text-slate-900 mb-2">Soil Moisture</h3>
-              <p class="text-sm text-slate-600 leading-relaxed" x-text="farmerView.water_status"></p>
-            </div>
-            <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-              <span>Mukono Ferralsol Field Capacity</span>
-              <span class="font-bold text-slate-700">Root-Zone Proxy</span>
+          <!-- Logged-in Role Badge (not a switcher — role is locked to login) -->
+          <div class="flex items-center gap-3">
+            <div 
+              :class="role === 'farmer' ? 'bg-emerald-700 text-white' : 'bg-slate-900 text-white'"
+              class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold shadow-md">
+              <span x-text="role === 'farmer' ? '🧑‍🌾' : '🔬'"></span>
+              <span x-text="role === 'farmer' ? 'Farmer View' : 'Researcher View'"></span>
+              <span class="text-xs opacity-70 font-normal" x-text="role === 'farmer' ? '(Rahisi / Action)' : '(Sayansi / Conformal)'"></span>
             </div>
           </div>
 
-          <!-- Card 2: Soil Sweetness / Acidity -->
-          <div class="bg-white card-shadow p-6 border border-slate-200 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-2xl">🍋</span>
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Pillar 2: Acidity</span>
-              </div>
-              <h3 class="text-lg font-bold text-slate-900 mb-2">Soil Sweetness (pH)</h3>
-              <p class="text-sm text-slate-600 leading-relaxed" x-text="farmerView.acidity_status"></p>
+          <!-- Connectivity & Node Status + Logout -->
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 text-xs">
+              <span class="w-2.5 h-2.5 rounded-full" :class="isSimulated ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'"></span>
+              <span class="font-medium text-slate-600" x-text="isSimulated ? 'Offline Simulation Fallback' : 'Live ESP32 Telemetry'"></span>
             </div>
-            <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-              <span>Phosphorus Bioavailability</span>
-              <span class="font-bold text-slate-700">Nutrient Dissolution</span>
-            </div>
-          </div>
-
-          <!-- Card 3: Soil Organic Life -->
-          <div class="bg-white card-shadow p-6 border border-slate-200 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-2xl">🪱</span>
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Pillar 3: Fertility</span>
-              </div>
-              <h3 class="text-lg font-bold text-slate-900 mb-2">Soil Life & Humus</h3>
-              <p class="text-sm text-slate-600 leading-relaxed" x-text="farmerView.life_fertility_status"></p>
-            </div>
-            <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-              <span>Organic Carbon Soft-Sensing</span>
-              <span class="font-bold text-slate-700">Microbial Humus</span>
-            </div>
+            <button 
+              @click="refreshData()" 
+              class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
+              title="Refresh Field Telemetry">
+              🔄 Refresh
+            </button>
+            <!-- Logout button -->
+            <button 
+              @click="logout()" 
+              class="p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition border border-rose-200"
+              title="Sign Out">
+              🚪 Sign Out
+            </button>
           </div>
 
         </div>
+      </header>
 
-        <!-- Immediate Agronomic Action Directives (The Farmer's Checklist) -->
-        <div class="bg-white card-shadow p-6 sm:p-8 border-2 border-emerald-600/30">
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-8 h-8 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-bold text-lg">
-              ✓
-            </div>
-            <div>
-              <h3 class="text-xl font-bold text-slate-900">Immediate Field Action Directives</h3>
-              <p class="text-xs text-slate-500">Practical agronomic steps calibrated for smallholders in Mukono District</p>
-            </div>
-          </div>
-
-          <div class="space-y-3 mt-4">
-            <template x-for="(action, index) in farmerView.immediate_actions" :key="index">
-              <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center mt-0.5" x-text="index + 1"></span>
-                <p class="text-sm text-slate-800 leading-relaxed font-medium" x-text="action"></p>
-              </div>
-            </template>
-          </div>
-        </div>
-
-      </section>
-
-
-      <!-- ============================================================== -->
-      <!-- VIEW B: THE RESEARCHER VIEW (Quantitative, Conformal Bounds)   -->
-      <!-- ============================================================== -->
-      <section x-show="role === 'researcher'" class="space-y-6" x-transition.opacity>
-
-        <!-- Live Telemetry Telemetry Gauges Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          
-          <div class="bg-white card-shadow p-4 border border-slate-200">
-            <span class="text-xs font-semibold text-slate-500 block">Moisture (VWC)</span>
-            <div class="text-2xl font-black text-slate-900 mt-1">
-              <span x-text="simTelemetry.moisture.toFixed(1)"></span><span class="text-sm font-normal text-slate-500 ml-1">%</span>
-            </div>
-            <div class="text-[11px] text-slate-500 mt-1">Capacitive Frequency Proxy</div>
-          </div>
-
-          <div class="bg-white card-shadow p-4 border border-slate-200">
-            <span class="text-xs font-semibold text-slate-500 block">Temperature</span>
-            <div class="text-2xl font-black text-slate-900 mt-1">
-              <span x-text="simTelemetry.temperature.toFixed(1)"></span><span class="text-sm font-normal text-slate-500 ml-1">°C</span>
-            </div>
-            <div class="text-[11px] text-slate-500 mt-1">DS18B20 OneWire Sensor</div>
-          </div>
-
-          <div class="bg-white card-shadow p-4 border border-slate-200">
-            <span class="text-xs font-semibold text-slate-500 block">Soil pH (H₂O)</span>
-            <div class="text-2xl font-black text-slate-900 mt-1" :class="simTelemetry.ph < 5.5 ? 'text-rose-600' : 'text-slate-900'">
-              <span x-text="simTelemetry.ph.toFixed(2)"></span>
-            </div>
-            <div class="text-[11px] text-slate-500 mt-1">Glass Combination Probe</div>
-          </div>
-
-          <div class="bg-white card-shadow p-4 border border-slate-200">
-            <span class="text-xs font-semibold text-slate-500 block">Electrical Cond. (EC)</span>
-            <div class="text-2xl font-black text-slate-900 mt-1">
-              <span x-text="simTelemetry.ec.toFixed(3)"></span><span class="text-sm font-normal text-slate-500 ml-1">dS/m</span>
-            </div>
-            <div class="text-[11px] text-slate-500 mt-1" x-text="(simTelemetry.ec * 1000).toFixed(0) + ' µS/cm (25°C normalized)'"></div>
-          </div>
-
-        </div>
-
-        <!-- Conformal Uncertainty & Machine Learning Inferences -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          
-          <!-- Soft-Sensed Soil Organic Carbon Card with Conformal Bounds -->
-          <div class="bg-white card-shadow p-6 border border-slate-200 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded">
-                  Ridge Soft-Sensing
-                </span>
-                <span class="text-xs text-slate-400 font-mono">Pulungan et al. 2026</span>
-              </div>
-              <h3 class="text-lg font-bold text-slate-900">Soil Organic Carbon (SOC)</h3>
-              <p class="text-xs text-slate-500 mt-1">Predicted via proximal telemetry soft-sensing blended with iSDAsoil prior</p>
-
-              <!-- Big Conformal Interval Readout -->
-              <div class="my-6 p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                <div class="text-xs font-semibold text-slate-500">Predicted SOC Point Estimate</div>
-                <div class="text-3xl font-black text-slate-900 my-1">
-                  <span x-text="researcherView.soft_sensing_soc.predicted_soc_pct.toFixed(2)"></span> %
-                </div>
-                <!-- Conformal Envelope Indicator -->
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-900 text-xs font-bold mt-1">
-                  <span>90% Conformal Interval: ±0.41% SOC</span>
-                </div>
-                <div class="text-xs text-slate-500 mt-2 font-mono">
-                  [ <span x-text="researcherView.soft_sensing_soc.conformal_interval.low.toFixed(2)"></span>%  —  
-                    <span x-text="researcherView.soft_sensing_soc.conformal_interval.high.toFixed(2)"></span>% ]
-                </div>
-              </div>
-
-              <!-- Pillar Breakdown Progress Bars -->
-              <div class="space-y-3">
-                <div class="text-xs font-bold text-slate-700 uppercase tracking-wide">3-Pillar Sub-Scores</div>
-                <div>
-                  <div class="flex justify-between text-xs text-slate-600 mb-1">
-                    <span>Physical Pillar (Moisture, Temp)</span>
-                    <span class="font-bold" x-text="pillars.physical.score + ' / 100'"></span>
-                  </div>
-                  <div class="w-full bg-slate-100 rounded-full h-2">
-                    <div class="bg-blue-600 h-2 rounded-full transition-all" :style="'width: ' + pillars.physical.score + '%'"></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div class="flex justify-between text-xs text-slate-600 mb-1">
-                    <span>Chemical Pillar (pH, EC, P-Lock)</span>
-                    <span class="font-bold" x-text="pillars.chemical.score + ' / 100'"></span>
-                  </div>
-                  <div class="w-full bg-slate-100 rounded-full h-2">
-                    <div class="bg-amber-500 h-2 rounded-full transition-all" :style="'width: ' + pillars.chemical.score + '%'"></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div class="flex justify-between text-xs text-slate-600 mb-1">
-                    <span>Biological Pillar (SOC Soft-Sensed)</span>
-                    <span class="font-bold" x-text="pillars.biological.score + ' / 100'"></span>
-                  </div>
-                  <div class="w-full bg-slate-100 rounded-full h-2">
-                    <div class="bg-emerald-600 h-2 rounded-full transition-all" :style="'width: ' + pillars.biological.score + '%'"></div>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-
-            <div class="mt-6 pt-4 border-t border-slate-100 text-[11px] text-slate-500">
-              Regional prior baseline for Mukono: <strong class="text-slate-700">2.15% SOC</strong> (iSDAsoil)
-            </div>
-          </div>
-
-          <!-- Spatial Block CV vs Random CV Chart -->
-          <div class="bg-white card-shadow p-6 border border-slate-200 lg:col-span-2 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <h3 class="text-base font-bold text-slate-900">Spatial Validation Optimism Gap</h3>
-                <span class="text-xs px-2 py-0.5 rounded bg-slate-100 font-mono text-slate-700">Spatial Block CV</span>
-              </div>
-              <p class="text-xs text-slate-500 mb-4">
-                Comparison showing the optimism gap when evaluating models under spatial block splitting versus random splitting.
-              </p>
-              
-              <div class="h-64 relative">
-                <canvas id="cvChart"></canvas>
-              </div>
-            </div>
-
-            <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-center text-xs">
-              <div class="p-2 bg-slate-50 rounded-lg">
-                <span class="text-slate-400 block text-[10px]">Random CV RMSE</span>
-                <span class="font-bold text-slate-800">0.571</span>
-              </div>
-              <div class="p-2 bg-slate-50 rounded-lg">
-                <span class="text-slate-400 block text-[10px]">Spatial Block CV</span>
-                <span class="font-bold text-slate-800">0.650</span>
-              </div>
-              <div class="p-2 bg-amber-50 rounded-lg border border-amber-200">
-                <span class="text-amber-800 block text-[10px]">Optimism Penalty</span>
-                <span class="font-bold text-amber-900">+0.079 RMSE</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Sensor Noise Robustness & Break-Even Curve -->
-        <div class="bg-white card-shadow p-6 border border-slate-200">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-            <div>
-              <h3 class="text-base font-bold text-slate-900">Model Error Under Sensor Noise Sweep</h3>
-              <p class="text-xs text-slate-500">
-                Evaluates how prediction error scales with sensor telemetry noise. Break-even occurs where model error crosses baseline field mean.
-              </p>
-            </div>
-            <div class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700">
-              Break-Even Threshold: ~0.50 × feature SD
-            </div>
-          </div>
-          <div class="h-60 relative">
-            <canvas id="noiseChart"></canvas>
-          </div>
-        </div>
-
-        <!-- Rigorous Epistemic Honesty Card -->
-        <div class="bg-slate-900 text-slate-100 card-shadow p-6 sm:p-8 rounded-2xl space-y-4">
+      <!-- Epistemic Honesty Notification Banner -->
+      <div class="bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs text-amber-900">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <span class="text-xl">🛡️</span>
-            <h3 class="text-lg font-bold tracking-tight text-white">Epistemic Provenance & Spatial Limitations</h3>
+            <span class="text-base">ℹ️</span>
+            <span>
+              <strong>Epistemic Honesty Disclosure:</strong> Open training datasets center in West Africa (median distance to Mukono is ~2,533 km). 
+              Model acts via <em>regional continental prior extrapolation</em>, not a hyper-local fit. Proximal proxy telemetry only (no fabricated NPK prongs).
+            </span>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-slate-300 leading-relaxed">
-            <div>
-              <h4 class="font-bold text-white mb-1.5 uppercase tracking-wider text-[11px]">1. Regional Continental Prior Extrapolation</h4>
-              <p>
-                The open wet-chemistry training samples (AfSIS Phase I) are centered in West Africa. The median distance to our Mukono, Uganda site
-                (<code class="text-emerald-400">0.3547° N, 32.7475° E</code>) is approximately <strong class="text-white">2,533 km</strong>. 
-                Consequently, the model strictly functions as a regional continental prior extrapolation and must not be misrepresented as a local field calibration.
-              </p>
-            </div>
-            <div>
-              <h4 class="font-bold text-white mb-1.5 uppercase tracking-wider text-[11px]">2. Proxy Telemetry Physics (No Fake NPK)</h4>
-              <p>
-                The sensor hardware reads proximal physical proxies: capacitive moisture, thermistor temperature, potentiometric glass pH, and ionic electrical conductivity.
-                We do not claim direct physical NPK sensor prongs, avoiding the widespread pseudoscience of uncalibrated multi-parameter prongs.
-              </p>
-            </div>
-          </div>
+          <span class="font-mono text-[11px] bg-amber-100 px-2 py-0.5 rounded text-amber-800 whitespace-nowrap">Pulungan et al. (2026)</span>
         </div>
+      </div>
 
-      </section>
+      <!-- Main Container -->
+      <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow space-y-6">
+
+        <!-- ============================================================== -->
+        <!-- VIEW A: THE FARMER VIEW (High-Contrast, Action-Oriented)        -->
+        <!-- ============================================================== -->
+        <section x-show="role === 'farmer'" class="space-y-6" x-transition.opacity>
+
+          <!-- Big Status Hero Card -->
+          <div 
+            class="card-shadow p-6 sm:p-8 transition-colors border-2"
+            :class="{
+              'bg-emerald-50 border-emerald-300 text-emerald-950': farmerView.status_tone === 'success',
+              'bg-amber-50 border-amber-300 text-amber-950': farmerView.status_tone === 'warning',
+              'bg-rose-50 border-rose-300 text-rose-950': farmerView.status_tone === 'danger'
+            }">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-3 mb-2">
+                  <span class="text-3xl" x-text="farmerView.status_tone === 'success' ? '🌱' : (farmerView.status_tone === 'danger' ? '⚠️' : '⚖️')"></span>
+                  <span 
+                    class="text-xs uppercase tracking-wider font-extrabold px-3 py-1 rounded-full border"
+                    :class="{
+                      'bg-emerald-200 text-emerald-900 border-emerald-300': farmerView.status_tone === 'success',
+                      'bg-amber-200 text-amber-900 border-amber-300': farmerView.status_tone === 'warning',
+                      'bg-rose-200 text-rose-900 border-rose-300': farmerView.status_tone === 'danger'
+                    }"
+                    x-text="farmerView.overall_status">
+                  </span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight" x-text="farmerView.headline"></h2>
+                <p class="text-sm mt-1 opacity-80">Simple field condition check for Mukono farms. No complicated math or confusing chemicals.</p>
+              </div>
+
+              <!-- Health Level Gauge Dial -->
+              <div class="bg-white/80 backdrop-blur rounded-2xl p-4 border border-slate-200/60 shadow-sm text-center min-w-[160px]">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Soil Health Rating</span>
+                <div class="text-4xl font-black mt-1" :class="{
+                  'text-emerald-700': farmerView.status_tone === 'success',
+                  'text-amber-600': farmerView.status_tone === 'warning',
+                  'text-rose-600': farmerView.status_tone === 'danger'
+                }" x-text="soilHealthIndex + ' / 100'"></div>
+                <span class="text-xs font-medium text-slate-600" x-text="farmerView.overall_status"></span>
+              </div>
+            </div>
+
+            <!-- Badges Strip -->
+            <div class="mt-6 flex flex-wrap gap-2">
+              <template x-for="badge in farmerView.badges" :key="badge.label">
+                <span 
+                  class="badge-pill"
+                  :class="{
+                    'badge-success': badge.severity === 'success',
+                    'badge-warning': badge.severity === 'warning',
+                    'badge-danger':  badge.severity === 'danger',
+                    'badge-info':    badge.severity === 'info'
+                  }"
+                  x-text="badge.label">
+                </span>
+              </template>
+            </div>
+          </div>
+
+          <!-- 3 Intuitive Qualitative Pillar Cards (No Raw Units) -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- Card 1: Soil Moisture & Water -->
+            <div class="bg-white card-shadow p-6 border border-slate-200 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-2xl">💧</span>
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Pillar 1: Water</span>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">Soil Moisture</h3>
+                <p class="text-sm text-slate-600 leading-relaxed" x-text="farmerView.water_status"></p>
+              </div>
+              <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <span>Mukono Ferralsol Field Capacity</span>
+                <span class="font-bold text-slate-700">Root-Zone Proxy</span>
+              </div>
+            </div>
+
+            <!-- Card 2: Soil Sweetness / Acidity -->
+            <div class="bg-white card-shadow p-6 border border-slate-200 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-2xl">🍋</span>
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Pillar 2: Acidity</span>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">Soil Sweetness (pH)</h3>
+                <p class="text-sm text-slate-600 leading-relaxed" x-text="farmerView.acidity_status"></p>
+              </div>
+              <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <span>Phosphorus Bioavailability</span>
+                <span class="font-bold text-slate-700">Nutrient Dissolution</span>
+              </div>
+            </div>
+
+            <!-- Card 3: Soil Organic Life -->
+            <div class="bg-white card-shadow p-6 border border-slate-200 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-2xl">🪱</span>
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Pillar 3: Fertility</span>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">Soil Life & Humus</h3>
+                <p class="text-sm text-slate-600 leading-relaxed" x-text="farmerView.life_fertility_status"></p>
+              </div>
+              <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <span>Organic Carbon Soft-Sensing</span>
+                <span class="font-bold text-slate-700">Microbial Humus</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Immediate Agronomic Action Directives (The Farmer's Checklist) -->
+          <div class="bg-white card-shadow p-6 sm:p-8 border-2 border-emerald-600/30">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-8 h-8 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-bold text-lg">
+                ✓
+              </div>
+              <div>
+                <h3 class="text-xl font-bold text-slate-900">Immediate Field Action Directives</h3>
+                <p class="text-xs text-slate-500">Practical agronomic steps calibrated for smallholders in Mukono District</p>
+              </div>
+            </div>
+
+            <div class="space-y-3 mt-4">
+              <template x-for="(action, index) in farmerView.immediate_actions" :key="index">
+                <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <span class="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center mt-0.5" x-text="index + 1"></span>
+                  <p class="text-sm text-slate-800 leading-relaxed font-medium" x-text="action"></p>
+                </div>
+              </template>
+            </div>
+          </div>
+
+        </section>
 
 
-      <!-- ============================================================== -->
-      <!-- SECTION C: INTERACTIVE "WHAT-IF" SIMULATION WORKBENCH           -->
-      <!-- ============================================================== -->
-      <section class="bg-white card-shadow p-6 sm:p-8 border border-slate-200 space-y-6">
-        
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+        <!-- ============================================================== -->
+        <!-- VIEW B: THE RESEARCHER VIEW (Quantitative, Conformal Bounds)   -->
+        <!-- ============================================================== -->
+        <section x-show="role === 'researcher'" class="space-y-6" x-transition.opacity>
+
+          <!-- Live Telemetry Telemetry Gauges Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            
+            <div class="bg-white card-shadow p-4 border border-slate-200">
+              <span class="text-xs font-semibold text-slate-500 block">Moisture (VWC)</span>
+              <div class="text-2xl font-black text-slate-900 mt-1">
+                <span x-text="simTelemetry.moisture.toFixed(1)"></span><span class="text-sm font-normal text-slate-500 ml-1">%</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-1">Capacitive Frequency Proxy</div>
+            </div>
+
+            <div class="bg-white card-shadow p-4 border border-slate-200">
+              <span class="text-xs font-semibold text-slate-500 block">Temperature</span>
+              <div class="text-2xl font-black text-slate-900 mt-1">
+                <span x-text="simTelemetry.temperature.toFixed(1)"></span><span class="text-sm font-normal text-slate-500 ml-1">°C</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-1">DS18B20 OneWire Sensor</div>
+            </div>
+
+            <div class="bg-white card-shadow p-4 border border-slate-200">
+              <span class="text-xs font-semibold text-slate-500 block">Soil pH (H₂O)</span>
+              <div class="text-2xl font-black text-slate-900 mt-1" :class="simTelemetry.ph < 5.5 ? 'text-rose-600' : 'text-slate-900'">
+                <span x-text="simTelemetry.ph.toFixed(2)"></span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-1">Glass Combination Probe</div>
+            </div>
+
+            <div class="bg-white card-shadow p-4 border border-slate-200">
+              <span class="text-xs font-semibold text-slate-500 block">Electrical Cond. (EC)</span>
+              <div class="text-2xl font-black text-slate-900 mt-1">
+                <span x-text="simTelemetry.ec.toFixed(3)"></span><span class="text-sm font-normal text-slate-500 ml-1">dS/m</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-1" x-text="(simTelemetry.ec * 1000).toFixed(0) + ' µS/cm (25°C normalized)'"></div>
+            </div>
+
+          </div>
+
+          <!-- Conformal Uncertainty & Machine Learning Inferences -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Soft-Sensed Soil Organic Carbon Card with Conformal Bounds -->
+            <div class="bg-white card-shadow p-6 border border-slate-200 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded">
+                    Ridge Soft-Sensing
+                  </span>
+                  <span class="text-xs text-slate-400 font-mono">Pulungan et al. 2026</span>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">Soil Organic Carbon (SOC)</h3>
+                <p class="text-xs text-slate-500 mt-1">Predicted via proximal telemetry soft-sensing blended with iSDAsoil prior</p>
+
+                <!-- Big Conformal Interval Readout -->
+                <div class="my-6 p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                  <div class="text-xs font-semibold text-slate-500">Predicted SOC Point Estimate</div>
+                  <div class="text-3xl font-black text-slate-900 my-1">
+                    <span x-text="researcherView.soft_sensing_soc.predicted_soc_pct.toFixed(2)"></span> %
+                  </div>
+                  <!-- Conformal Envelope Indicator -->
+                  <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-900 text-xs font-bold mt-1">
+                    <span>90% Conformal Interval: ±0.41% SOC</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-2 font-mono">
+                    [ <span x-text="researcherView.soft_sensing_soc.conformal_interval.low.toFixed(2)"></span>%  —  
+                      <span x-text="researcherView.soft_sensing_soc.conformal_interval.high.toFixed(2)"></span>% ]
+                  </div>
+                </div>
+
+                <!-- Pillar Breakdown Progress Bars -->
+                <div class="space-y-3">
+                  <div class="text-xs font-bold text-slate-700 uppercase tracking-wide">3-Pillar Sub-Scores</div>
+                  <div>
+                    <div class="flex justify-between text-xs text-slate-600 mb-1">
+                      <span>Physical Pillar (Moisture, Temp)</span>
+                      <span class="font-bold" x-text="pillars.physical.score + ' / 100'"></span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2">
+                      <div class="bg-blue-600 h-2 rounded-full transition-all" :style="'width: ' + pillars.physical.score + '%'"></div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="flex justify-between text-xs text-slate-600 mb-1">
+                      <span>Chemical Pillar (pH, EC, P-Lock)</span>
+                      <span class="font-bold" x-text="pillars.chemical.score + ' / 100'"></span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2">
+                      <div class="bg-amber-500 h-2 rounded-full transition-all" :style="'width: ' + pillars.chemical.score + '%'"></div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="flex justify-between text-xs text-slate-600 mb-1">
+                      <span>Biological Pillar (SOC Soft-Sensed)</span>
+                      <span class="font-bold" x-text="pillars.biological.score + ' / 100'"></span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2">
+                      <div class="bg-emerald-600 h-2 rounded-full transition-all" :style="'width: ' + pillars.biological.score + '%'"></div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <div class="mt-6 pt-4 border-t border-slate-100 text-[11px] text-slate-500">
+                Regional prior baseline for Mukono: <strong class="text-slate-700">2.15% SOC</strong> (iSDAsoil)
+              </div>
+            </div>
+
+            <!-- Spatial Block CV vs Random CV Chart -->
+            <div class="bg-white card-shadow p-6 border border-slate-200 lg:col-span-2 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="text-base font-bold text-slate-900">Spatial Validation Optimism Gap</h3>
+                  <span class="text-xs px-2 py-0.5 rounded bg-slate-100 font-mono text-slate-700">Spatial Block CV</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-4">
+                  Comparison showing the optimism gap when evaluating models under spatial block splitting versus random splitting.
+                </p>
+                
+                <div class="h-64 relative">
+                  <canvas id="cvChart"></canvas>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-center text-xs">
+                <div class="p-2 bg-slate-50 rounded-lg">
+                  <span class="text-slate-400 block text-[10px]">Random CV RMSE</span>
+                  <span class="font-bold text-slate-800">0.571</span>
+                </div>
+                <div class="p-2 bg-slate-50 rounded-lg">
+                  <span class="text-slate-400 block text-[10px]">Spatial Block CV</span>
+                  <span class="font-bold text-slate-800">0.650</span>
+                </div>
+                <div class="p-2 bg-amber-50 rounded-lg border border-amber-200">
+                  <span class="text-amber-800 block text-[10px]">Optimism Penalty</span>
+                  <span class="font-bold text-amber-900">+0.079 RMSE</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Sensor Noise Robustness & Break-Even Curve -->
+          <div class="bg-white card-shadow p-6 border border-slate-200">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Model Error Under Sensor Noise Sweep</h3>
+                <p class="text-xs text-slate-500">
+                  Evaluates how prediction error scales with sensor telemetry noise. Break-even occurs where model error crosses baseline field mean.
+                </p>
+              </div>
+              <div class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700">
+                Break-Even Threshold: ~0.50 × feature SD
+              </div>
+            </div>
+            <div class="h-60 relative">
+              <canvas id="noiseChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Rigorous Epistemic Honesty Card -->
+          <div class="bg-slate-900 text-slate-100 card-shadow p-6 sm:p-8 rounded-2xl space-y-4">
             <div class="flex items-center gap-2">
-              <span class="text-2xl">🎛️</span>
-              <h3 class="text-xl font-bold text-slate-900">Interactive "What-If" Soil Workbench</h3>
+              <span class="text-xl">🛡️</span>
+              <h3 class="text-lg font-bold tracking-tight text-white">Epistemic Provenance & Spatial Limitations</h3>
             </div>
-            <p class="text-xs text-slate-500 mt-1">
-              Adjust proximal telemetry sliders or choose Mukono agroecological presets to test real-time 3-pillar response.
-            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-slate-300 leading-relaxed">
+              <div>
+                <h4 class="font-bold text-white mb-1.5 uppercase tracking-wider text-[11px]">1. Regional Continental Prior Extrapolation</h4>
+                <p>
+                  The open wet-chemistry training samples (AfSIS Phase I) are centered in West Africa. The median distance to our Mukono, Uganda site
+                  (<code class="text-emerald-400">0.3547° N, 32.7475° E</code>) is approximately <strong class="text-white">2,533 km</strong>. 
+                  Consequently, the model strictly functions as a regional continental prior extrapolation and must not be misrepresented as a local field calibration.
+                </p>
+              </div>
+              <div>
+                <h4 class="font-bold text-white mb-1.5 uppercase tracking-wider text-[11px]">2. Proxy Telemetry Physics (No Fake NPK)</h4>
+                <p>
+                  The sensor hardware reads proximal physical proxies: capacitive moisture, thermistor temperature, potentiometric glass pH, and ionic electrical conductivity.
+                  We do not claim direct physical NPK sensor prongs, avoiding the widespread pseudoscience of uncalibrated multi-parameter prongs.
+                </p>
+              </div>
+            </div>
           </div>
 
-          <!-- Scenario Presets Buttons -->
-          <div class="flex flex-wrap items-center gap-2">
-            <button 
-              @click="applyPreset('normal')" 
-              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
-              Mukono Typical
-            </button>
-            <button 
-              @click="applyPreset('acidic')" 
-              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 transition">
-              Degraded Acidic (P-Lock)
-            </button>
-            <button 
-              @click="applyPreset('composted')" 
-              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition">
-              Composted Plot
-            </button>
-            <button 
-              @click="applyPreset('drought')" 
-              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
-              Dry Heatwave
-            </button>
-          </div>
-        </div>
+        </section>
 
-        <!-- Telemetry Sliders Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-4 border-t border-slate-100">
+
+        <!-- ============================================================== -->
+        <!-- SECTION C: INTERACTIVE "WHAT-IF" SIMULATION WORKBENCH           -->
+        <!-- (available to both roles, content adjusts by role)              -->
+        <!-- ============================================================== -->
+        <section class="bg-white card-shadow p-6 sm:p-8 border border-slate-200 space-y-6">
           
-          <!-- Slider 1: Moisture -->
-          <div class="space-y-2">
-            <div class="flex justify-between text-xs font-medium text-slate-700">
-              <span>Moisture (VWC)</span>
-              <span class="font-bold font-mono" x-text="simTelemetry.moisture.toFixed(1) + ' %'"></span>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-2xl">🎛️</span>
+                <h3 class="text-xl font-bold text-slate-900">Interactive "What-If" Soil Workbench</h3>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">
+                Adjust proximal telemetry sliders or choose Mukono agroecological presets to test real-time 3-pillar response.
+              </p>
             </div>
-            <input 
-              type="range" min="4" max="55" step="0.5" 
-              x-model.number="simTelemetry.moisture" 
-              @input="updateSimulation()"
-              class="w-full accent-emerald-600 cursor-pointer">
-            <div class="flex justify-between text-[10px] text-slate-400">
-              <span>Dry (4%)</span>
-              <span>Field Cap (~28%)</span>
-              <span>Wet (55%)</span>
+
+            <!-- Scenario Presets Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button 
+                @click="applyPreset('normal')" 
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
+                Mukono Typical
+              </button>
+              <button 
+                @click="applyPreset('acidic')" 
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 transition">
+                Degraded Acidic (P-Lock)
+              </button>
+              <button 
+                @click="applyPreset('composted')" 
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition">
+                Composted Plot
+              </button>
+              <button 
+                @click="applyPreset('drought')" 
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+                Dry Heatwave
+              </button>
             </div>
           </div>
 
-          <!-- Slider 2: Temperature -->
-          <div class="space-y-2">
-            <div class="flex justify-between text-xs font-medium text-slate-700">
-              <span>Soil Temperature</span>
-              <span class="font-bold font-mono" x-text="simTelemetry.temperature.toFixed(1) + ' °C'"></span>
-            </div>
-            <input 
-              type="range" min="14" max="42" step="0.5" 
-              x-model.number="simTelemetry.temperature" 
-              @input="updateSimulation()"
-              class="w-full accent-emerald-600 cursor-pointer">
-            <div class="flex justify-between text-[10px] text-slate-400">
-              <span>Cool (14°C)</span>
-              <span>Optimum (25°C)</span>
-              <span>Heat Stress (42°C)</span>
-            </div>
-          </div>
-
-          <!-- Slider 3: pH -->
-          <div class="space-y-2">
-            <div class="flex justify-between text-xs font-medium text-slate-700">
-              <span>Soil pH</span>
-              <span class="font-bold font-mono" :class="simTelemetry.ph < 5.5 ? 'text-rose-600' : 'text-slate-800'" x-text="simTelemetry.ph.toFixed(2)"></span>
-            </div>
-            <input 
-              type="range" min="3.8" max="8.8" step="0.05" 
-              x-model.number="simTelemetry.ph" 
-              @input="updateSimulation()"
-              class="w-full accent-emerald-600 cursor-pointer">
-            <div class="flex justify-between text-[10px] text-slate-400">
-              <span class="text-rose-600 font-semibold">P-Lock (&lt;5.0)</span>
-              <span>Neutral (6.5)</span>
-              <span>Alkaline (8.5)</span>
-            </div>
-          </div>
-
-          <!-- Slider 4: EC -->
-          <div class="space-y-2">
-            <div class="flex justify-between text-xs font-medium text-slate-700">
-              <span>Electrical Conductivity</span>
-              <span class="font-bold font-mono" x-text="simTelemetry.ec.toFixed(3) + ' dS/m'"></span>
-            </div>
-            <input 
-              type="range" min="0.02" max="1.50" step="0.01" 
-              x-model.number="simTelemetry.ec" 
-              @input="updateSimulation()"
-              class="w-full accent-emerald-600 cursor-pointer">
-            <div class="flex justify-between text-[10px] text-slate-400">
-              <span>Leached (0.05)</span>
-              <span>Balanced (0.30)</span>
-              <span>Saline (1.50)</span>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Advanced NPK Proxy Sliders (Relative Nutrient Indices) -->
-        <div class="pt-4 border-t border-slate-100">
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Macronutrient Proxy Indices (Pulungan et al. 2026 Calibrated Scale)</span>
-            <span class="text-[11px] text-slate-400 font-mono">Optical Relative Indices (mg/kg equivalent)</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <!-- N Index -->
+          <!-- Telemetry Sliders Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-4 border-t border-slate-100">
+            
+            <!-- Slider 1: Moisture -->
             <div class="space-y-2">
               <div class="flex justify-between text-xs font-medium text-slate-700">
-                <span>Nitrogen Proxy (N)</span>
-                <span class="font-bold font-mono text-emerald-800" x-text="simTelemetry.nitrogen_index.toFixed(0) + ' mg/kg'"></span>
+                <span>Moisture (VWC)</span>
+                <span class="font-bold font-mono" x-text="simTelemetry.moisture.toFixed(1) + ' %'"></span>
               </div>
               <input 
-                type="range" min="10" max="600" step="5" 
-                x-model.number="simTelemetry.nitrogen_index" 
+                type="range" min="4" max="55" step="0.5" 
+                x-model.number="simTelemetry.moisture" 
                 @input="updateSimulation()"
                 class="w-full accent-emerald-600 cursor-pointer">
               <div class="flex justify-between text-[10px] text-slate-400">
-                <span>Low (10)</span>
-                <span>Adequate (180)</span>
-                <span>Rich (600)</span>
+                <span>Dry (4%)</span>
+                <span>Field Cap (~28%)</span>
+                <span>Wet (55%)</span>
               </div>
             </div>
 
-            <!-- P Index -->
+            <!-- Slider 2: Temperature -->
             <div class="space-y-2">
               <div class="flex justify-between text-xs font-medium text-slate-700">
-                <span>Phosphorus Proxy (P)</span>
-                <span class="font-bold font-mono text-amber-800" x-text="simTelemetry.phosphorus_index.toFixed(0) + ' mg/kg'"></span>
+                <span>Soil Temperature</span>
+                <span class="font-bold font-mono" x-text="simTelemetry.temperature.toFixed(1) + ' °C'"></span>
               </div>
               <input 
-                type="range" min="2" max="120" step="1" 
-                x-model.number="simTelemetry.phosphorus_index" 
+                type="range" min="14" max="42" step="0.5" 
+                x-model.number="simTelemetry.temperature" 
                 @input="updateSimulation()"
-                class="w-full accent-amber-600 cursor-pointer">
+                class="w-full accent-emerald-600 cursor-pointer">
               <div class="flex justify-between text-[10px] text-slate-400">
-                <span>Deficient (2)</span>
-                <span>Adequate (25)</span>
-                <span>High (120)</span>
+                <span>Cool (14°C)</span>
+                <span>Optimum (25°C)</span>
+                <span>Heat Stress (42°C)</span>
               </div>
             </div>
 
-            <!-- K Index -->
+            <!-- Slider 3: pH -->
             <div class="space-y-2">
               <div class="flex justify-between text-xs font-medium text-slate-700">
-                <span>Potassium Proxy (K)</span>
-                <span class="font-bold font-mono text-blue-800" x-text="simTelemetry.potassium_index.toFixed(0) + ' mg/kg'"></span>
+                <span>Soil pH</span>
+                <span class="font-bold font-mono" :class="simTelemetry.ph < 5.5 ? 'text-rose-600' : 'text-slate-800'" x-text="simTelemetry.ph.toFixed(2)"></span>
               </div>
               <input 
-                type="range" min="15" max="350" step="5" 
-                x-model.number="simTelemetry.potassium_index" 
+                type="range" min="3.8" max="8.8" step="0.05" 
+                x-model.number="simTelemetry.ph" 
                 @input="updateSimulation()"
-                class="w-full accent-blue-600 cursor-pointer">
+                class="w-full accent-emerald-600 cursor-pointer">
               <div class="flex justify-between text-[10px] text-slate-400">
-                <span>Low (15)</span>
-                <span>Adequate (120)</span>
-                <span>Rich (350)</span>
+                <span class="text-rose-600 font-semibold">P-Lock (&lt;5.0)</span>
+                <span>Neutral (6.5)</span>
+                <span>Alkaline (8.5)</span>
+              </div>
+            </div>
+
+            <!-- Slider 4: EC -->
+            <div class="space-y-2">
+              <div class="flex justify-between text-xs font-medium text-slate-700">
+                <span>Electrical Conductivity</span>
+                <span class="font-bold font-mono" x-text="simTelemetry.ec.toFixed(3) + ' dS/m'"></span>
+              </div>
+              <input 
+                type="range" min="0.02" max="1.50" step="0.01" 
+                x-model.number="simTelemetry.ec" 
+                @input="updateSimulation()"
+                class="w-full accent-emerald-600 cursor-pointer">
+              <div class="flex justify-between text-[10px] text-slate-400">
+                <span>Leached (0.05)</span>
+                <span>Balanced (0.30)</span>
+                <span>Saline (1.50)</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Advanced NPK Proxy Sliders (Relative Nutrient Indices) -->
+          <div class="pt-4 border-t border-slate-100">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Macronutrient Proxy Indices (Pulungan et al. 2026 Calibrated Scale)</span>
+              <span class="text-[11px] text-slate-400 font-mono">Optical Relative Indices (mg/kg equivalent)</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+              <!-- N Index -->
+              <div class="space-y-2">
+                <div class="flex justify-between text-xs font-medium text-slate-700">
+                  <span>Nitrogen Proxy (N)</span>
+                  <span class="font-bold font-mono text-emerald-800" x-text="simTelemetry.nitrogen_index.toFixed(0) + ' mg/kg'"></span>
+                </div>
+                <input 
+                  type="range" min="10" max="600" step="5" 
+                  x-model.number="simTelemetry.nitrogen_index" 
+                  @input="updateSimulation()"
+                  class="w-full accent-emerald-600 cursor-pointer">
+                <div class="flex justify-between text-[10px] text-slate-400">
+                  <span>Low (10)</span>
+                  <span>Adequate (180)</span>
+                  <span>Rich (600)</span>
+                </div>
+              </div>
+
+              <!-- P Index -->
+              <div class="space-y-2">
+                <div class="flex justify-between text-xs font-medium text-slate-700">
+                  <span>Phosphorus Proxy (P)</span>
+                  <span class="font-bold font-mono text-amber-800" x-text="simTelemetry.phosphorus_index.toFixed(0) + ' mg/kg'"></span>
+                </div>
+                <input 
+                  type="range" min="2" max="120" step="1" 
+                  x-model.number="simTelemetry.phosphorus_index" 
+                  @input="updateSimulation()"
+                  class="w-full accent-amber-600 cursor-pointer">
+                <div class="flex justify-between text-[10px] text-slate-400">
+                  <span>Deficient (2)</span>
+                  <span>Adequate (25)</span>
+                  <span>High (120)</span>
+                </div>
+              </div>
+
+              <!-- K Index -->
+              <div class="space-y-2">
+                <div class="flex justify-between text-xs font-medium text-slate-700">
+                  <span>Potassium Proxy (K)</span>
+                  <span class="font-bold font-mono text-blue-800" x-text="simTelemetry.potassium_index.toFixed(0) + ' mg/kg'"></span>
+                </div>
+                <input 
+                  type="range" min="15" max="350" step="5" 
+                  x-model.number="simTelemetry.potassium_index" 
+                  @input="updateSimulation()"
+                  class="w-full accent-blue-600 cursor-pointer">
+                <div class="flex justify-between text-[10px] text-slate-400">
+                  <span>Low (15)</span>
+                  <span>Adequate (120)</span>
+                  <span>Rich (350)</span>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-      </section>
+        </section>
 
-    </main>
+      </main>
 
-    <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 mt-auto py-4 text-xs text-slate-500">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
-        <div>
-          <strong>PimaUdongo</strong> — African Soil Health & IoT Soft-Sensing Architecture.
+      <!-- Footer -->
+      <footer class="bg-white border-t border-slate-200 mt-auto py-4 text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <div>
+            <strong>PimaUdongo</strong> — African Soil Health & IoT Soft-Sensing Architecture.
+            Signed in as: <strong x-text="role === 'farmer' ? '🧑‍🌾 Farmer' : '🔬 Researcher'"></strong>
+          </div>
+          <div class="font-mono text-[11px]">
+            Mukono Anchor: 0.3547° N, 32.7475° E • Zero-Regression Additive Prototype
+          </div>
         </div>
-        <div class="font-mono text-[11px]">
-          Mukono Anchor: 0.3547° N, 32.7475° E • Zero-Regression Additive Prototype
-        </div>
-      </div>
-    </footer>
+      </footer>
+
+    </div><!-- end dashboard -->
 
   </div>
 
-  <!-- Dashboard Application Logic with Offline Standalone Engine -->
+  <!-- Dashboard Application Logic with Auth & Offline Standalone Engine -->
   <script>
+    // ── Session storage key ────────────────────────────────────────────────
+    const SESSION_KEY = 'pimaudongo_session';
+
     function pimaUdongoApp() {
       return {
-        role: 'farmer', // 'farmer' or 'researcher'
+        // ── Auth state ───────────────────────────────────────────────────
+        screen: 'login',          // 'login' | 'dashboard'
+        selectedRole: '',
+        loginUsername: '',
+        loginPassword: '',
+        loginError: '',
+        loggingIn: false,
+        sessionToken: '',
+
+        // ── Dashboard state ──────────────────────────────────────────────
+        role: 'farmer',           // 'farmer' | 'researcher' — locked to login role
         isSimulated: true,
         soilHealthIndex: 72.0,
         overallStatus: 'Moderate',
@@ -720,27 +923,124 @@
         cvChart: null,
         noiseChart: null,
 
-        setRole(newRole) {
-          this.role = newRole;
-          if (newRole === 'researcher') {
-            this.$nextTick(() => {
-              this.renderCharts();
+        // ── Auth methods ─────────────────────────────────────────────────
+
+        selectRole(r) {
+          this.selectedRole = r;
+          this.loginUsername = r;
+          this.loginError = '';
+        },
+
+        async doLogin() {
+          this.loginError = '';
+          if (!this.loginUsername || !this.loginPassword) {
+            this.loginError = 'Please enter username and password.';
+            return;
+          }
+          this.loggingIn = true;
+          try {
+            const res = await fetch('/api/auth/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                username: this.loginUsername.trim().toLowerCase(),
+                password: this.loginPassword
+              })
             });
+            if (!res.ok) {
+              const err = await res.json().catch(() => ({}));
+              this.loginError = err.detail || 'Invalid username or password.';
+              this.loggingIn = false;
+              return;
+            }
+            const data = await res.json();
+            // Persist session
+            this.sessionToken = data.access_token;
+            this.role = data.role;
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+              token: data.access_token,
+              role: data.role,
+              display_name: data.display_name
+            }));
+            this.loggingIn = false;
+            this.screen = 'dashboard';
+            this.$nextTick(() => {
+              this.refreshData();
+              if (this.role === 'researcher') this.renderCharts();
+            });
+          } catch (e) {
+            // Backend unreachable — allow offline demo login
+            if (this.loginUsername === 'farmer' && this.loginPassword === 'shamba2026') {
+              this.role = 'farmer';
+              this.sessionToken = 'offline-farmer';
+              sessionStorage.setItem(SESSION_KEY, JSON.stringify({ token: 'offline-farmer', role: 'farmer', display_name: 'Mukono Farmer' }));
+              this.loggingIn = false;
+              this.screen = 'dashboard';
+              this.$nextTick(() => this.updateSimulationLocal());
+            } else if (this.loginUsername === 'researcher' && this.loginPassword === 'sayansi2026') {
+              this.role = 'researcher';
+              this.sessionToken = 'offline-researcher';
+              sessionStorage.setItem(SESSION_KEY, JSON.stringify({ token: 'offline-researcher', role: 'researcher', display_name: 'Soil Researcher' }));
+              this.loggingIn = false;
+              this.screen = 'dashboard';
+              this.$nextTick(() => { this.updateSimulationLocal(); this.renderCharts(); });
+            } else {
+              this.loginError = 'Server offline and credentials do not match offline demo credentials.';
+              this.loggingIn = false;
+            }
           }
         },
 
+        logout() {
+          sessionStorage.removeItem(SESSION_KEY);
+          this.sessionToken = '';
+          this.role = 'farmer';
+          this.selectedRole = '';
+          this.loginUsername = '';
+          this.loginPassword = '';
+          this.loginError = '';
+          this.screen = 'login';
+          // Destroy charts
+          if (this.cvChart)    { this.cvChart.destroy();    this.cvChart = null; }
+          if (this.noiseChart) { this.noiseChart.destroy(); this.noiseChart = null; }
+        },
+
+        // ── Init ─────────────────────────────────────────────────────────
+
         initApp() {
-          this.refreshData();
-          this.$nextTick(() => {
-            this.renderCharts();
-          });
+          // Resume existing session if stored
+          const saved = sessionStorage.getItem(SESSION_KEY);
+          if (saved) {
+            try {
+              const sess = JSON.parse(saved);
+              if (sess.token && sess.role) {
+                this.sessionToken = sess.token;
+                this.role = sess.role;
+                this.screen = 'dashboard';
+                this.$nextTick(() => {
+                  this.refreshData();
+                  if (this.role === 'researcher') this.renderCharts();
+                });
+                return;
+              }
+            } catch (_) {}
+          }
+          // Otherwise show login
+          this.screen = 'login';
+        },
+
+        // ── Data fetching ─────────────────────────────────────────────────
+
+        authHeaders() {
+          return this.sessionToken && !this.sessionToken.startsWith('offline-')
+            ? { 'Authorization': `Bearer ${this.sessionToken}` }
+            : {};
         },
 
         refreshData() {
-          // Attempt fetch from backend API; fallback seamlessly if offline
-          fetch('/api/latest')
+          fetch('/api/latest', { headers: this.authHeaders() })
             .then(res => {
-              if (!res.ok) throw new Error('API offline');
+              if (!res.ok) throw new Error('API offline or unauthorized');
               return res.json();
             })
             .then(data => {
@@ -760,7 +1060,6 @@
               if (this.role === 'researcher') this.renderCharts();
             })
             .catch(() => {
-              // Standalone offline calculation
               this.updateSimulationLocal();
             });
         },
@@ -779,10 +1078,9 @@
         },
 
         updateSimulation() {
-          // Send simulation request to API or compute locally
           fetch('/api/simulate', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', ...this.authHeaders() },
             body: JSON.stringify(this.simTelemetry)
           })
           .then(res => {
@@ -976,6 +1274,7 @@
       };
     }
   </script>
+
 
 </body>
 </html>

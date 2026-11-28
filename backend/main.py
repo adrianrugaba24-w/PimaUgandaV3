@@ -4,9 +4,12 @@ Mukono, Uganda Ground Truth Context (0.3547° N, 32.7475° E).
 
 Features:
   - Token-authenticated Arduino / ESP32 JSON telemetry ingestion (/api/telemetry).
+  - Role-based login (/api/auth/login): separate Farmer and Researcher accounts.
   - Dual-Role Epistemological Routes:
       * /api/health/farmer: High-contrast qualitative status bands and agronomic action directives.
+        Requires 'farmer' OR 'researcher' login.
       * /api/health/researcher: Raw channels, Ridge conformal bounds (+-0.41%), spatial CV metrics.
+        Requires 'researcher' login only.
   - Interactive "What-If" Simulation workbench endpoints (/api/simulate, /api/simulation/presets).
   - Offline field resilience: automatic demo-proof simulation fallback if hardware node is inactive.
   - Clean additive architecture alongside legacy soil_api.py.
@@ -21,9 +24,18 @@ from typing import Any, Dict, List, Optional
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Security, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
-from fastapi.security import APIKeyHeader, HTTPBearer
+from fastapi.security import APIKeyHeader, HTTPBearer, OAuth2PasswordRequestForm
 from pydantic import BaseModel, Field
 
+from backend.auth import (
+    authenticate_user,
+    create_token,
+    decode_token,
+    require_auth,
+    require_farmer_or_researcher,
+    require_researcher,
+    USERS,
+)
 from backend.scoring_engine import (
     CONFORMAL_HALF_WIDTH_NOMINAL,
     MUKONO_ISDASOIL_PRIOR_SOC,
@@ -151,6 +163,85 @@ def get_current_telemetry() -> SoilTelemetry:
 
 
 # -----------------------------------------------------------------------------
+# Auth Endpoints — Role-Based Login
+# -----------------------------------------------------------------------------
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+
+@app.post("/api/auth/login")
+def login(form_data: LoginRequest):
+    """
+    Role-based login endpoint.
+    Accepts JSON body { username, password }.
+    Returns a signed session token + role info.
+
+    Default credentials (prototype only — override via environment variables):
+      Farmer:     username=farmer,     password=shamba2026
+      Researcher: username=researcher, password=sayansi2026
+    """
+    user = authenticate_user(form_data.username, form_data.password)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid username or password.",
+        )
+    token = create_token(form_data.username.lower())
+    return {
+        "access_token": token,
+        "token_type": "bearer",
+        "role": user["role"],
+        "display_name": user["display_name"],
+        "description": user["description"],
+        "expires_in_hours": 8,
+    }
+
+
+@app.post("/api/auth/login/form")
+def login_form(username: str = Query(...), password: str = Query(...)):
+    """
+    OAuth2-compatible form-based login (URL query params).
+    Used by Alpine.js fetch with URLSearchParams.
+    """
+    user = authenticate_user(username, password)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid username or password.",
+        )
+    token = create_token(username.lower())
+    return {
+        "access_token": token,
+        "token_type": "bearer",
+        "role": user["role"],
+        "display_name": user["display_name"],
+        "description": user["description"],
+        "expires_in_hours": 8,
+    }
+
+
+@app.get("/api/auth/me")
+def get_current_user(token_data: dict = Depends(require_auth)):
+    """Returns the currently logged-in user's role and session info."""
+    return {
+        "role": token_data["role"],
+        "display_name": USERS.get(token_data["role"], {}).get("display_name", token_data["role"]),
+        "issued_at": token_data["issued_at"],
+    }
+
+
+@app.post("/api/auth/logout")
+def logout():
+    """
+    Logout endpoint — instructs the client to discard its token.
+    (Tokens are stateless; server-side revocation not implemented in prototype.)
+    """
+    return {"status": "logged_out", "message": "Session token discarded. Please log in again."}
+
+
+# -----------------------------------------------------------------------------
 # API Endpoints
 # -----------------------------------------------------------------------------
 @app.get("/api/health")
@@ -203,7 +294,7 @@ def ingest_telemetry(payload: TelemetryPayload, _auth=Depends(verify_telemetry_t
 
 
 @app.get("/api/health/farmer")
-def get_farmer_view():
+def get_farmer_view(_auth: dict = Depends(require_farmer_or_researcher)):
     """
     The Farmer View:
     Strips raw numeric units (%, dS/m, °C) and regression math.
@@ -222,7 +313,7 @@ def get_farmer_view():
 
 
 @app.get("/api/health/researcher")
-def get_researcher_view():
+def get_researcher_view(_auth: dict = Depends(require_researcher)):
     """
     The Researcher View:
     Exposes raw channel readings, Ridge regression conformal intervals (+-0.41% SOC),

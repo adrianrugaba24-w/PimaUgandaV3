@@ -12,6 +12,17 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from backend.main import app, INGESTION_API_KEY, TELEMETRY_HISTORY
+from backend.auth import create_token
+
+
+def farmer_auth_headers():
+    """Return Bearer auth headers for the farmer role (for tests)."""
+    return {"Authorization": f"Bearer {create_token('farmer')}"}
+
+
+def researcher_auth_headers():
+    """Return Bearer auth headers for the researcher role (for tests)."""
+    return {"Authorization": f"Bearer {create_token('researcher')}"}
 
 
 @pytest.fixture
@@ -80,7 +91,7 @@ class TestTelemetryIngestion:
 
 class TestDualRoleRoutes:
     def test_farmer_route_structure(self, client):
-        r = client.get("/api/health/farmer")
+        r = client.get("/api/health/farmer", headers=farmer_auth_headers())
         assert r.status_code == 200
         data = r.json()
         assert "farmer_view" in data
@@ -91,7 +102,7 @@ class TestDualRoleRoutes:
         assert len(fv["immediate_actions"]) > 0
 
     def test_researcher_route_structure(self, client):
-        r = client.get("/api/health/researcher")
+        r = client.get("/api/health/researcher", headers=researcher_auth_headers())
         assert r.status_code == 200
         data = r.json()
         assert "researcher_view" in data
@@ -100,6 +111,21 @@ class TestDualRoleRoutes:
         assert "soft_sensing_soc" in rv
         assert "epistemic_honesty" in rv
         assert "validation_performance" in rv
+
+    def test_farmer_cannot_access_researcher_route(self, client):
+        """Farmer token must be rejected on researcher-only endpoint (HTTP 403)."""
+        r = client.get("/api/health/researcher", headers=farmer_auth_headers())
+        assert r.status_code == 403
+
+    def test_unauthenticated_farmer_route_rejected(self, client):
+        """Unauthenticated requests must be rejected with HTTP 401."""
+        r = client.get("/api/health/farmer")
+        assert r.status_code == 401
+
+    def test_unauthenticated_researcher_route_rejected(self, client):
+        """Unauthenticated requests must be rejected with HTTP 401."""
+        r = client.get("/api/health/researcher")
+        assert r.status_code == 401
 
     def test_latest_complete_state(self, client):
         r = client.get("/api/latest")
@@ -153,7 +179,7 @@ class TestSimulationEndpoints:
 class TestOfflineResilience:
     def test_offline_fallback_on_empty_history(self, client):
         TELEMETRY_HISTORY.clear()
-        r = client.get("/api/health/farmer")
+        r = client.get("/api/health/farmer", headers=farmer_auth_headers())
         assert r.status_code == 200
         assert r.json()["source"] == "simulated_fallback"
 
